@@ -1,0 +1,8 @@
+{
+  "name": "ValidaCozinha · Etiquetas ANVISA & PVPS",
+  "short_name": "ValidaCozinha",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#065F46"
+}

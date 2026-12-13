@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      ValidaCozinha — Controle de Validade de Alimentos para Casa e Comércio
+    </title>
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#065F46" />
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <header class="topbar no-print">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-badge">RDC 216</span>
+          <div>
+            <h1>ValidaCozinha · Controle de Validade de Alimentos</h1>
+            <p>
+              Saiba quando cada alimento vence na sua Casa ou Comércio · Zero
+              desperdício, zero multa
+            </p>
+          </div>
+        </div>
+        <div class="pvps-pills" id="pvpsCounters">
+          <span class="pill pill-red">0 Vencidos</span>
+          <span class="pill pill-amber">0 Hoje</span>
+          <span class="pill pill-green">0 Ok</span>
+        </div>
+        <div id="storeBar" class="row-gap hidden" style="align-items: center">
+          <span id="trialBadge" class="pill pill-amber">7 dias grátis</span>
+          <span id="storeNameBadge" class="pill pill-green"></span>
+          <button id="btnOpenTour" class="btn btn-sm btn-outline">
+            ❓ Como Usar
+          </button>
+          <button id="btnLogout" class="btn btn-sm btn-outline">Sair</button>
+        </div>
+      </div>
+      <nav class="tabs hidden" id="mainTabs">
+        <button class="tab active" data-tab="etiquetar">
+          1. Etiquetar (10s)
+        </button>
+        <button class="tab" data-tab="radar">2. Radar PVPS</button>
+        <button class="tab" data-tab="catalogo">3. Catálogo ANVISA</button>
+        <button class="tab" data-tab="planos">4. Planos &amp; PIX</button>
+      </nav>
+    </header>
+
+    <main class="container no-print">
+      <!-- TELA DE ACESSO MULTI-LOJA -->
+      <section id="authSection" class="card">
+        <div style="margin-bottom: 18px">
+          <span class="badge">Casa &amp; Pequenos Comércios</span>
+          <h2
+            style="margin: 8px 0 6px; font-size: 1.45rem; color: var(--emerald)"
+          >
+            Saiba exatamente quando cada alimento vence — na sua Geladeira ou no
+            seu Comércio
+          </h2>
+          <p class="muted" style="margin: 0 0 10px">
+            Pare de jogar comida fora e evite multas da Vigilância Sanitária
+            (ANVISA). Cadastre potes, carnes e marmitas em 10 segundos no
+            celular, veja o que vence hoje e imprima etiquetas prontas
+            (opcional).
+          </p>
+          <div class="row-gap">
+            <span class="pill pill-green"
+              >🏠 Casa &amp; Marmitas (R$ 19,90/mês)</span
+            >
+            <span class="pill pill-green"
+              >🏪 Padarias, Açougues &amp; Bares (R$ 79/mês)</span
+            >
+            <span class="pill pill-amber">🎁 Teste 7 dias grátis</span>
+          </div>
+        </div>
+        <div class="plans-grid" style="margin-top: 16px">
+          <div class="card" style="margin-bottom: 0">
+            <h3>Entrar na Cozinha</h3>
+            <div class="field" style="margin-bottom: 10px">
+              <label for="loginSlug">Código da Cozinha (ex: demo)</label>
+              <input
+                id="loginSlug"
+                type="text"
+                value="demo"
+                placeholder="padaria-central"
+              />
+            </div>
+            <div class="field" style="margin-bottom: 12px">
+              <label for="loginPin">PIN / Senha</label>
+              <input
+                id="loginPin"
+                type="password"
+                value="1234"
+                placeholder="••••"
+              />
+            </div>
+            <div class="row-gap">
+              <button id="btnLogin" class="btn btn-primary">Entrar</button>
+              <button id="btnDemoLogin" class="btn btn-outline">
+                Testar Demo (1234)
+              </button>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom: 0">
+            <h3>Criar Nova Cozinha (7 dias grátis)</h3>
+            <div class="field" style="margin-bottom: 10px">
+              <label for="regName">Nome do Estabelecimento</label>
+              <input
+                id="regName"
+                type="text"
+                placeholder="Ex: Açougue Bom Boi"
+              />
+            </div>
+            <div class="field" style="margin-bottom: 12px">
+              <label for="regPin">Crie um PIN/Senha (4+ dígitos)</label>
+              <input
+                id="regPin"
+                type="password"
+                placeholder="Mínimo 4 caracteres"
+              />
+            </div>
+            <button id="btnRegister" class="btn btn-primary">
+              Criar Cozinha &amp; Entrar
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div id="appContent" class="hidden">
+        <!-- TAB 1: ETIQUETAR -->
+        <section id="tab-etiquetar" class="panel active">
+          <div class="card">
+            <h2>Etiquetar Alimento (RDC 216/2004)</h2>
+            <p class="muted">
+              Toque em um insumo ou digite o nome para calcular a validade
+              automaticamente.
+            </p>
+            <div class="form-grid">
+              <div class="field">
+                <label for="batchItemSelect">Insumo (Tabela ANVISA)</label>
+                <select id="batchItemSelect"></select>
+              </div>
+              <div class="field">
+                <label for="batchStorage">Armazenamento</label>
+                <select id="batchStorage">
+                  <option value="refrigerado">Refrigerado (até 4°C)</option>
+                  <option value="congelado">Congelado (-18°C)</option>
+                  <option value="ambiente">Temperatura Ambiente</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="batchOperator">Responsável</label>
+                <input
+                  id="batchOperator"
+                  type="text"
+                  value="Cozinha"
+                  placeholder="Ex: Maria / Turno A"
+                />
+              </div>
+              <div class="field">
+                <label for="batchLot">Lote / Fornecedor</label>
+                <input
+                  id="batchLot"
+                  type="text"
+                  value="Interno"
+                  placeholder="Ex: Lote 402 / Frigorífico"
+                />
+              </div>
+              <div class="field">
+                <label for="batchQty">Quantidade / Peso</label>
+                <input
+                  id="batchQty"
+                  type="text"
+                  value="1 pote"
+                  placeholder="Ex: 2 kg"
+                />
+              </div>
+            </div>
+            <button id="btnGenerateLabel" class="btn btn-primary btn-lg">
+              Gerar Etiqueta ANVISA &amp; Salvar Lote
+            </button>
+          </div>
+
+          <div class="card">
+            <h3>Toque Rápido (Mais Usados)</h3>
+            <div id="quickChips" class="chips-grid"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: RADAR PVPS -->
+        <section id="tab-radar" class="panel">
+          <div class="card">
+            <div class="row-between">
+              <div>
+                <h2>Radar PVPS (Primeiro que Vence, Primeiro que Sai)</h2>
+                <p class="muted">
+                  Use os lotes amarelos e vermelhos antes de perder mercadoria.
+                </p>
+              </div>
+              <a
+                id="btnWhatsappAlert"
+                class="btn btn-outline"
+                target="_blank"
+                rel="noopener"
+                >Enviar Alerta WhatsApp</a
+              >
+            </div>
+            <div id="batchesList" class="batches-list"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: CATÁLOGO ANVISA -->
+        <section id="tab-catalogo" class="panel">
+          <div class="card">
+            <h2>Adicionar Insumo Personalizado</h2>
+            <div class="form-grid">
+              <div class="field">
+                <label for="newCatName">Nome do Alimento</label>
+                <input
+                  id="newCatName"
+                  type="text"
+                  placeholder="Ex: Carne de Sol Dessalgada"
+                />
+              </div>
+              <div class="field">
+                <label for="newCatGroup">Categoria</label>
+                <input id="newCatGroup" type="text" value="Preparos" />
+              </div>
+              <div class="field">
+                <label for="newCatRef">Dias Refrigerado</label>
+                <input id="newCatRef" type="number" min="0" value="3" />
+              </div>
+              <div class="field">
+                <label for="newCatFrozen">Dias Congelado</label>
+                <input id="newCatFrozen" type="number" min="0" value="30" />
+              </div>
+            </div>
+            <button id="btnAddCatalog" class="btn btn-primary">
+              Salvar no Catálogo
+            </button>
+          </div>
+
+          <div class="card">
+            <h3>Tabela ANVISA Carregada</h3>
+            <div id="catalogList" class="catalog-list"></div>
+          </div>
+        </section>
+
+        <!-- TAB 4: PLANOS & PIX -->
+        <section id="tab-planos" class="panel">
+          <div class="plans-grid">
+            <div class="card plan-card">
+              <span class="badge">Casa &amp; Família</span>
+              <h3>Plano Casa</h3>
+              <p class="price">R$ 19,90<span>/mês</span></p>
+              <ul>
+                <li>Ideal para donas de casa e marmitas</li>
+                <li>Controle de geladeira e freezer no celular</li>
+                <li>Radar do que vence hoje (zero desperdício)</li>
+                <li>Não precisa de impressora</li>
+              </ul>
+              <button class="btn btn-primary btn-plan" data-plan="casa">
+                Assinar via PIX (R$ 19,90)
+              </button>
+            </div>
+
+            <div class="card plan-card">
+              <span class="badge">Pequeno Comércio</span>
+              <h3>Plano Comércio Bairro</h3>
+              <p class="price">R$ 79<span>/mês</span></p>
+              <ul>
+                <li>1 cozinha / loja (padaria, açougue, etc.)</li>
+                <li>Tabela ANVISA RDC 216 completa</li>
+                <li>Etiquetas ilimitadas (Térmica + A4)</li>
+                <li>Radar PVPS em tempo real</li>
+              </ul>
+              <button class="btn btn-primary btn-plan" data-plan="bairro">
+                Assinar via PIX (R$ 79)
+              </button>
+            </div>
+
+            <div class="card plan-card plan-pro">
+              <span class="badge badge-amber">Multiusuário</span>
+              <h3>Plano Comércio Pro</h3>
+              <p class="price">R$ 129<span>/mês</span></p>
+              <ul>
+                <li>Tudo do Plano Comércio Bairro</li>
+                <li>Múltiplos operadores por turno</li>
+                <li>Alerta de vencimento para WhatsApp</li>
+                <li>Histórico de uso e perdas evitadas</li>
+              </ul>
+              <button class="btn btn-primary btn-plan" data-plan="pro">
+                Assinar via PIX (R$ 129)
+              </button>
+            </div>
+          </div>
+
+          <div id="pixBox" class="card hidden">
+            <h3>Pagamento Instantâneo PIX (Banco Central EMV)</h3>
+            <div class="pix-flex">
+              <img id="pixQrImg" alt="QR Code PIX" />
+              <div class="pix-info">
+                <p id="pixPlanLabel"></p>
+                <label>Código PIX Copia e Cola:</label>
+                <textarea id="pixPayloadText" rows="3" readonly></textarea>
+                <div class="row-gap">
+                  <button id="btnCopyPix" class="btn btn-primary">
+                    Copiar Código PIX
+                  </button>
+                  <a
+                    id="btnPixWhatsapp"
+                    class="btn btn-outline"
+                    target="_blank"
+                    rel="noopener"
+                    >Confirmar no WhatsApp</a
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- MODAL PASSO A PASSO INTERATIVO -->
+    <div id="tourModal" class="modal hidden no-print">
+      <div class="modal-card">
+        <div class="row-between">
+          <span id="tourStepBadge" class="badge">Passo 1 de 4</span>
+          <button id="btnCloseTour" class="btn btn-sm btn-outline">
+            Fechar
+          </button>
+        </div>
+        <h2 id="tourTitle" style="margin: 12px 0 6px"></h2>
+        <p id="tourDesc" class="muted"></p>
+        <div id="tourTip" class="tour-tip"></div>
+        <div class="row-between" style="margin-top: 16px">
+          <button id="btnTourPrev" class="btn btn-sm btn-outline">
+            ← Anterior
+          </button>
+          <div class="row-gap">
+            <button id="btnTourTry" class="btn btn-sm btn-outline">
+              Ir para esta aba
+            </button>
+            <button id="btnTourNext" class="btn btn-sm btn-primary">
+              Próximo →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE IMPRESSÃO DE ETIQUETA -->
+    <div id="labelModal" class="modal hidden">
+      <div class="modal-card">
+        <div class="row-between no-print">
+          <h3>Etiqueta Pronta (RDC 216/2004)</h3>
+          <button id="btnCloseModal" class="btn btn-sm">Fechar</button>
+        </div>
+        <div class="no-print row-gap" style="margin: 12px 0">
+          <button id="btnModeThermal" class="btn btn-sm btn-primary">
+            Térmica (50×30mm)
+          </button>
+          <button id="btnModeA4" class="btn btn-sm btn-outline">
+            Folha A4 Comum
+          </button>
+          <button id="btnPrintLabel" class="btn btn-sm btn-primary">
+            Imprimir Agora
+          </button>
+        </div>
+        <div id="printableLabel" class="label-thermal"></div>
+      </div>
+    </div>
+
+    <footer class="footer no-print">
+      <p>
+        <strong>Aviso Regulatório:</strong> Ferramenta de apoio operacional para
+        padronização de etiquetas e controle PVPS. Não substitui consultoria
+        presencial de nutricionista ou Responsável Técnico (RT). Uso recomendado
+        16+ anos; contratação restrita a maiores de 18 anos.
+      </p>
+      <p>
+        <a href="/termos">Termos de Uso</a> ·
+        <a href="/privacidade">Política de Privacidade (LGPD)</a>
+      </p>
+    </footer>
+
+    <script src="/js/app.js"></script>
+  </body>
+</html>

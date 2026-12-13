@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: validacozinha
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm test
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_NAME
+        value: ValidaCozinha
+      - key: PIX_KEY
+        value: luklen2@gmail.com
+      - key: PIX_MERCHANT
+        value: Luciano Sant Anna

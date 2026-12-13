@@ -1,0 +1,14 @@
+{
+  "name": "validacozinha",
+  "version": "2.0.0",
+  "description": "ValidaCozinha — Controle de Validade ANVISA (RDC 216), Etiquetas Térmicas/A4 e Radar PVPS",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/run_all.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
